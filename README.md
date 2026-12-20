@@ -24,7 +24,8 @@ You need [uv](https://docs.astral.sh/uv/) and git.
 | `main.py` | Entry point (keep it at the root: pygbag needs it there) |
 | `pyproject.toml` | Dependencies, including the pinned gamekit release |
 | `ref.py` | `Ref`, the shared game state. Add your own fields, like `player` |
-| `game/config.py` | Title, controls (actions), theme, and scene registration in `setup()` |
+| `game/config.py` | Title, theme, and scene registration in `setup()` |
+| `game/controls.py` | Your controls: one `Action` per attribute, shown in this order in the settings |
 | `game/scenes/` | Your scenes |
 | `assets/` | Fonts, images, sounds and music |
 
