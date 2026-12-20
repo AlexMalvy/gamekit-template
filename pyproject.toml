@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "pygame-ce==2.5.8",
     # Pinned to a gamekit release: bump the tag to upgrade (read its CHANGELOG first)
-    "gamekit @ git+https://github.com/AlexMalvy/gamekit@v0.1.1",
+    "gamekit @ git+https://github.com/AlexMalvy/gamekit@v0.3.0",
 ]
 
 [dependency-groups]
