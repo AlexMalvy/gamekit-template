@@ -1,0 +1,22 @@
+[project]
+name = "my-game"
+version = "0.1.0"
+description = "A pygame-ce game built on gamekit"
+requires-python = ">=3.12"
+dependencies = [
+    "pygame-ce==2.5.8",
+    # Pinned to a gamekit release: bump the tag to upgrade (read its CHANGELOG first)
+    "gamekit @ git+https://github.com/AlexMalvy/gamekit@v0.1.1",
+]
+
+[dependency-groups]
+# Installed by `uv sync` by default
+dev = [
+    "pytest>=8",
+    "pyinstaller>=6",
+    "pygbag==0.9.3",
+]
+
+[tool.uv]
+# A game, not a library: uv installs its dependencies but doesn't build it as a package
+package = false

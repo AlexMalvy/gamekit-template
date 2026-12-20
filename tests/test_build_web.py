@@ -20,3 +20,14 @@ def test_stage_copies_every_game_file_and_gamekit(tmp_path):
     staged = {path.name for path in staging.iterdir()}
     assert {"main.py", "ref.py", "utils.py", "game", "levels", "assets", "gamekit"} <= staged
     assert not staged & {".venv", "build", "tests", "tools", ".git", "README.md"}
+
+
+def test_default_command_builds_and_serves(tmp_path):
+    command = build_web.pygbag_command([], tmp_path)
+    assert command[-1] == str(tmp_path)
+    assert "--build" not in command and "--archive" not in command
+
+
+def test_build_only_and_archive_flags(tmp_path):
+    assert "--build" in build_web.pygbag_command(["--build-only"], tmp_path)
+    assert "--archive" in build_web.pygbag_command(["--archive"], tmp_path)

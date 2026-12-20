@@ -4,8 +4,12 @@ pygbag can't install gamekit from GitHub, so this copies the game (every root en
 development files, see EXCLUDED) and the installed gamekit package into build/web_src/, and
 builds from there. The game's own folder stays clean.
 
-    python tools/build_web.py            # build, output in build/web_src/build/web/
-    python tools/build_web.py --archive  # also make the .zip to upload to itch.io
+    uv run python tools/build_web.py               # build and serve: open http://localhost:8000
+    uv run python tools/build_web.py --archive     # build build/web_src/build/web.zip to upload to itch.io
+    uv run python tools/build_web.py --build-only  # build into build/web_src/build/web/ without serving
+
+The built page only works when served over HTTP (it downloads the game next to index.html),
+so opening build/web_src/build/web/index.html straight from disk shows pygbag's debug console.
 """
 import importlib.util
 import shutil
@@ -17,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STAGING = ROOT / "build" / "web_src"
 # Everything at the repo root goes into the web build except these (development-only) entries
 EXCLUDED = {".git", ".github", ".venv", "venv", ".idea", ".vscode", ".pytest_cache", "__pycache__",
-            "build", "dist", "tests", "tools", "requirements.txt", "requirements-dev.txt",
+            "build", "dist", "tests", "tools", "pyproject.toml", "uv.lock",
             "main.spec", "pytest.ini", ".gitignore", ".python-version", "README.md", "LICENSE"}
 # Pure-Python packages to bundle when the game uses them (pathfinding comes with gamekit[grid])
 WEB_EXTRAS = ["pathfinding"]
@@ -46,7 +50,7 @@ def stage(root: Path = ROOT, staging: Path = STAGING) -> None:
 
     gamekit = package_dir("gamekit")
     if gamekit is None:
-        sys.exit("gamekit is not installed: pip install -r requirements.txt")
+        sys.exit("gamekit is not installed: run `uv sync` first")
     copy(gamekit, staging / "gamekit")
 
     for name in WEB_EXTRAS:
@@ -55,13 +59,23 @@ def stage(root: Path = ROOT, staging: Path = STAGING) -> None:
             copy(extra, staging / name)
 
 
+def pygbag_command(args: list[str], staging: Path = STAGING) -> list[str]:
+    """pygbag serves the build on http://localhost:8000 unless told to only build or archive."""
+    command = [sys.executable, "-m", "pygbag"]
+    if "--archive" in args:
+        command.append("--archive")
+    elif "--build-only" in args:
+        command.append("--build")
+    return [*command, str(staging)]
+
+
 def main() -> None:
     stage()
-    command = [sys.executable, "-m", "pygbag", "--build"]
-    if "--archive" in sys.argv:
-        command.append("--archive")
-    subprocess.run([*command, str(STAGING)], check=True)
-    print(f"Web build ready in {STAGING / 'build' / 'web'}")
+    args = sys.argv[1:]
+    if "--archive" not in args and "--build-only" not in args:
+        print("Serving the web build: open http://localhost:8000 (Ctrl+C to stop)")
+    subprocess.run(pygbag_command(args), check=True)
+    print(f"Web build in {STAGING / 'build' / 'web'}")
 
 
 if __name__ == "__main__":
