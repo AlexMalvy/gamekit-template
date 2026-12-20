@@ -1,7 +1,8 @@
 """Web build with pygbag.
 
-pygbag can't install gamekit from GitHub, so this copies the game and the installed gamekit
-package into build/web_src/ and builds from there. The game's own folder stays clean.
+pygbag can't install gamekit from GitHub, so this copies the game (every root entry except
+development files, see EXCLUDED) and the installed gamekit package into build/web_src/, and
+builds from there. The game's own folder stays clean.
 
     python tools/build_web.py            # build, output in build/web_src/build/web/
     python tools/build_web.py --archive  # also make the .zip to upload to itch.io
@@ -14,7 +15,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STAGING = ROOT / "build" / "web_src"
-GAME_FILES = ["main.py", "ref.py", "game", "assets"]
+# Everything at the repo root goes into the web build except these (development-only) entries
+EXCLUDED = {".git", ".github", ".venv", "venv", ".idea", ".vscode", ".pytest_cache", "__pycache__",
+            "build", "dist", "tests", "tools", "requirements.txt", "requirements-dev.txt",
+            "main.spec", "pytest.ini", ".gitignore", ".python-version", "README.md", "LICENSE"}
 # Pure-Python packages to bundle when the game uses them (pathfinding comes with gamekit[grid])
 WEB_EXTRAS = ["pathfinding"]
 
@@ -33,21 +37,22 @@ def copy(source: Path, target: Path) -> None:
         shutil.copy2(source, target)
 
 
-def stage() -> None:
-    shutil.rmtree(STAGING, ignore_errors=True)
-    STAGING.mkdir(parents=True)
-    for name in GAME_FILES:
-        copy(ROOT / name, STAGING / name)
+def stage(root: Path = ROOT, staging: Path = STAGING) -> None:
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
+    for entry in sorted(root.iterdir()):
+        if entry.name not in EXCLUDED:
+            copy(entry, staging / entry.name)
 
     gamekit = package_dir("gamekit")
     if gamekit is None:
         sys.exit("gamekit is not installed: pip install -r requirements.txt")
-    copy(gamekit, STAGING / "gamekit")
+    copy(gamekit, staging / "gamekit")
 
     for name in WEB_EXTRAS:
         extra = package_dir(name)
         if extra is not None:
-            copy(extra, STAGING / name)
+            copy(extra, staging / name)
 
 
 def main() -> None:
