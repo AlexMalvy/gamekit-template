@@ -1,0 +1,2 @@
+pygame-ce==2.5.8
+gamekit @ git+https://github.com/AlexMalvy/gamekit@v0.1.0
