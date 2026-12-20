@@ -40,7 +40,9 @@ Inside scenes, read `Ref.screen`, `Ref.inputs.<action>`, `Ref.deltatime` and `Re
 
 The script copies your game (everything at the root except dev files like `tests/`, `tools/` and `.venv`) and the installed gamekit into `build/web_src/` first, because pygbag can't install packages from GitHub.
 
-Web builds run on pygbag's Python 3.12, so don't use Python features newer than 3.12 in your game code if you ship to the web.
+Two rules for web builds:
+- **Import every third-party package your game uses in `main.py`** (`pygame` already is). pygbag decides what to download by scanning only `main.py`'s imports; a package imported elsewhere is missing in the browser.
+- **Stick to Python 3.12 features**, since web builds run on pygbag's Python 3.12.
 
 ## Upgrade gamekit
 
